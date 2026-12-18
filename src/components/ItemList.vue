@@ -1,27 +1,10 @@
 <template>
   <div class="grid">
-    <ItemCard
-      v-for="item in items"
-      :key="item.id"
-      :item="item"
-      @remove="$emit('remove', $event)"
-      @toggle-status="$emit('toggle-status', $event)"
-    />
+    <ItemCard v-for="item in items" :key="item.id" :item="item" @remove="emit('remove', $event)" @toggle-status="emit('toggle-status', $event)" />
   </div>
 </template>
-
-<script>
+<script setup>
 import ItemCard from './ItemCard.vue'
-
-export default {
-  name: 'ItemList',
-  components: { ItemCard },
-  props: {
-    items: {
-      type: Array,
-      required: true
-    }
-  },
-  emits: ['remove', 'toggle-status']
-}
+defineProps({ items: Array })
+const emit = defineEmits(['remove', 'toggle-status'])
 </script>
