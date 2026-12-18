@@ -1,31 +1,20 @@
-# Практическая работа №12: Vue 3. Options API. Компоненты, состояние и проверка корректности
+# Практическая работа №13: Vue 3. Переход с Options API на Composition API
 
-Менеджер задач на Vue 3 (Vite + Options API) с разделением на компоненты `App`, `FilterPanel`, `ItemList`, `ItemCard` и использованием данных `dataset/items.json`, `filters.json` и `ui_states.json`.
+Миграция проекта с Options API (ветка `main`) на Composition API (`<script setup>`, ветка `composition-api`) с выносом логики в composable `useItems` и проверкой граничных случаев из `dataset/edge_cases.json`.
 
-## Команды запуска
-Проект создан на базе Vite + Vue 3 (`npm create vite@latest`).
-```bash
-npm install
-npm run dev      # запуск сервера разработки (http://localhost:5173)
-npm run build    # production-сборка в папку dist/
-```
+## Сравнение Options API и Composition API (по `migration_map.csv`)
 
-## Описание частей Options API на примере кода
-- **`data()`** (`App.vue`): хранит реактивное состояние приложения (`items`, `currentFilter`, `loading`, `error`, поля формы).
-- **`computed`** (`App.vue` -> `filteredItems`): реактивно вычисляет отфильтрованный список без мутации исходного массива; в `ItemCard.vue` (`statusLabel`) преобразует код статуса в текст.
-- **`methods`** (`App.vue`): содержит обработчики действий (`setFilter`, `addItem`, `removeItem`, `toggleStatus`, `applyUiState`).
-- **`props`** (`FilterPanel`, `ItemList`, `ItemCard`): передают данные сверху вниз без прямого изменения в дочерних компонентах.
-- **`emits`** (`FilterPanel` -> `change-filter`, `ItemCard` -> `remove`, `toggle-status`): передают события от дочерних компонентов родителю.
-- **`mounted()`** (`App.vue`): инициализирует загрузку начального списка задач из локального JSON-модуля `src/data/items.json` (выбран локальный импорт для мгновенной работы без внешнего API).
+| Концепция | Options API | Composition API | Пример в проекте |
+| :--- | :--- | :--- | :--- |
+| Состояние | `data() { return { items: [] } }` | `ref([])` / `reactive()` | `const items = ref([])` в `useItems.js` |
+| Вычисления | `computed: { filteredItems() {} }` | `computed(() => ...)` | `const filteredItems = computed(...)` |
+| Методы | `methods: { removeItem(id) {} }` | Функции JS | `function removeItem(id)` |
+| Жизненный цикл | `mounted()` | `onMounted()` | `onMounted(() => loadItems(rawItems))` |
+| Входные параметры | `props: { item: Object }` | `defineProps()` | `defineProps({ item: Object })` |
+| События | `emits: ['remove']` | `defineEmits()` | `const emit = defineEmits(['remove'])` |
 
-## Чек-лист 10 проверок корректности
-1. Отображение 12 задач из `items.json` при старте → Выполнено.
-2. Фильтрация по кнопкам «Все», «Новые», «В работе», «Готово» → Выполнено.
-3. Счётчик «Показано X из Y» обновляется при фильтрации → Выполнено.
-4. Переключение статуса задачи по кнопке «Сменить статус» → Выполнено.
-5. Удаление задачи из списка по кнопке «Удалить» → Выполнено.
-6. Отправка пустой формы или названия < 3 символов показывает ошибку рядом с полем → Выполнено.
-7. Добавление корректной задачи добавляет её в начало списка → Выполнено.
-8. Проверка состояния `loading` из `ui_states.json` → Выполнено.
-9. Проверка состояния `error` («Test error») из `ui_states.json` → Выполнено.
-10. Проверка состояния `empty` и успешная сборка `npm run build` без ошибок в Console → Выполнено.
+## Зачем нужны composables
+Вынос stateful-логики в `useItems` отделяет управление данными и фильтрацией от шаблона компонента, упрощает чтение кода и позволяет переиспользовать логику без дублирования.
+
+## Запуск
+`npm install` -> `npm run dev` / `npm run build`.
